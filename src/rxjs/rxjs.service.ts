@@ -4,7 +4,6 @@ import {
   toArray,
   from,
   map,
-  mergeAll,
   take,
   Observable,
 } from "rxjs";
@@ -15,28 +14,26 @@ export class RxjsService {
   private readonly githubURL = "https://api.github.com/search/repositories?q=";
   private readonly gitlabURL = "https://gitlab.com/api/v4/projects?search=";
 
-  private getGithub(text: string, count: number): Observable<any> {
+  private getGithub(text: string, count: number): Observable<GithubRepository[]> {
     return from(axios.get(`${this.githubURL}${text}&per_page=${count}`)).pipe(
-      map((res: any) => res.data.items),
+      map((res: { data: GithubApiResponse }) => res.data.items),
       take(count),
     );
   }
 
-   private getGitlab(text: string, count: number): Observable<any> {
+   private getGitlab(text: string, count: number): Observable<GitlabRepository[]> {
     return from(axios.get(`${this.gitlabURL}${text}`))
       .pipe(
-        map((res: any) => res.data),
+        map((res: { data: GitlabRepository[] }) => res.data),
         take(count),
-      )
-      .pipe(take(count));
+      );
   }
 
-  async searchRepositories(text: string, hub: string): Promise<any> {
-    // Здесь можно добавить логику проверки на какой hub делать запрос
-    console.log("hub = ", hub);
-    const data$ = hub === "github"
-      ? (this.getGithub(text, 10).pipe(toArray()))
-      : (this.getGitlab(text, 10).pipe(toArray()));
-    return await firstValueFrom(data$);
+  async searchRepositories(text: string, hub: string, count: number): Promise<GithubRepository[] | GitlabRepository[]> {
+    if (hub === "github") {
+      return await firstValueFrom(this.getGithub(text, count));
+    } else {
+      return await firstValueFrom(this.getGitlab(text, count));
+    }
   }
 }
