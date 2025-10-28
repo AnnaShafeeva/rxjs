@@ -22,7 +22,7 @@ export class RxjsService {
   }
 
    private getGitlab(text: string, count: number): Observable<GitlabRepository[]> {
-    return from(axios.get(`${this.gitlabURL}${text}`))
+    return from(axios.get(`${this.gitlabURL}${text}&per_page=${count}`))
       .pipe(
         map((res: { data: GitlabRepository[] }) => res.data),
         take(count),
